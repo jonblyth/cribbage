@@ -1,0 +1,20 @@
+{
+  "name": "Fifteen Two",
+  "short_name": "Fifteen Two",
+  "start_url": ".",
+  "display": "standalone",
+  "background_color": "#F1F2F8",
+  "theme_color": "#C48A50",
+  "icons": [
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}

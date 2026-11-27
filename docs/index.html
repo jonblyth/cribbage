@@ -1,0 +1,1013 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Fifteen Two">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="theme-color" content="#F1F2F8" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#12131C" media="(prefers-color-scheme: dark)">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="manifest" href="manifest.webmanifest">
+<style>:root{color-scheme:light;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style>
+<title>Fifteen Two</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<script>try { const t = localStorage.getItem('fifteen-two-theme'); if (t === 'light' || t === 'dark') document.documentElement.setAttribute('data-theme', t); } catch (e) {}</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap">
+<style>
+/* Layout: one screen. Header, the two players' scores, a wooden 121-hole board that fills the middle,
+   and an action card for the current stage of the hand. A "how to score" panel sits on the right. */
+:root {
+  --bg: #F1F2F8; --surface: #FFFFFF; --fg: #191C2B; --muted: #5E6478; --line: #DFE2EC;
+  --scrim: rgba(18, 20, 35, .45);
+  --gold: #FFC21A; --gold-edge: #C98A00;
+  --wood-1: #DDAA70; --wood-2: #C48A50; --groove: #B27740; --wood-edge: #7A4A22; --wood-ink: #4F2C10; --hole: #3E220E; --grain: rgba(91, 52, 20, .2);
+  --card: #FFFFFF; --card-ink: #1B1B22; --card-red: #D0312D;
+  --c-red: #E5484D;    --c-red-soft: #FDE4E5;    --c-red-ink: #FFFFFF;
+  --c-blue: #2F6BEA;   --c-blue-soft: #E1EAFD;   --c-blue-ink: #FFFFFF;
+  --c-green: #1E9550;  --c-green-soft: #DCF3E4;  --c-green-ink: #FFFFFF;
+  --c-yellow: #F5C400; --c-yellow-soft: #FFF4C2; --c-yellow-ink: #3A2E00;
+  --c-purple: #8E4EC6; --c-purple-soft: #F0E4FA; --c-purple-ink: #FFFFFF;
+  --c-orange: #F07A1A; --c-orange-soft: #FDE8D6; --c-orange-ink: #3A1A00;
+  --c-pink: #E5468F;   --c-pink-soft: #FCE2EE;   --c-pink-ink: #FFFFFF;
+  --c-teal: #0E8A7C;   --c-teal-soft: #D8F2EE;   --c-teal-ink: #FFFFFF;
+  --pc: var(--c-blue); --ps: var(--c-blue-soft); --pi: var(--c-blue-ink);
+  --display: "Fredoka", "Avenir Next Rounded", "Avenir Next", system-ui, sans-serif;
+  --body: "Inter", -apple-system, system-ui, sans-serif;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #12131C; --surface: #1B1D2A; --fg: #ECEDF5; --muted: #9BA0B5; --line: #2C2F42; --scrim: rgba(0,0,0,.6);
+  --gold: #FFC933; --gold-edge: #A87300;
+  --wood-1: #5E3E27; --wood-2: #4A2F1C; --groove: #3A2414; --wood-edge: #1E120A; --wood-ink: #E8C9A2; --hole: #120A05; --grain: rgba(0, 0, 0, .28);
+  --card: #ECECF2; --card-ink: #1B1B22; --card-red: #C42B27;
+  --c-red: #FF6369;    --c-red-soft: #3D1F25;    --c-red-ink: #1A0B0D;
+  --c-blue: #6E9BFF;   --c-blue-soft: #1C2747;   --c-blue-ink: #0A1022;
+  --c-green: #3DD68C;  --c-green-soft: #163428;  --c-green-ink: #06190F;
+  --c-yellow: #FFD60A; --c-yellow-soft: #3A3314; --c-yellow-ink: #2A2100;
+  --c-purple: #B98AF0; --c-purple-soft: #2D2142; --c-purple-ink: #170A26;
+  --c-orange: #FF9A4D; --c-orange-soft: #3D2717; --c-orange-ink: #231000;
+  --c-pink: #FF73B0;   --c-pink-soft: #3D1D2E;   --c-pink-ink: #24081A;
+  --c-teal: #2DD4BF;   --c-teal-soft: #123532;   --c-teal-ink: #021A17;
+  color-scheme: dark; } }
+:root[data-theme="dark"] {
+  --bg: #12131C; --surface: #1B1D2A; --fg: #ECEDF5; --muted: #9BA0B5; --line: #2C2F42; --scrim: rgba(0,0,0,.6);
+  --gold: #FFC933; --gold-edge: #A87300;
+  --wood-1: #5E3E27; --wood-2: #4A2F1C; --groove: #3A2414; --wood-edge: #1E120A; --wood-ink: #E8C9A2; --hole: #120A05; --grain: rgba(0, 0, 0, .28);
+  --card: #ECECF2; --card-ink: #1B1B22; --card-red: #C42B27;
+  --c-red: #FF6369;    --c-red-soft: #3D1F25;    --c-red-ink: #1A0B0D;
+  --c-blue: #6E9BFF;   --c-blue-soft: #1C2747;   --c-blue-ink: #0A1022;
+  --c-green: #3DD68C;  --c-green-soft: #163428;  --c-green-ink: #06190F;
+  --c-yellow: #FFD60A; --c-yellow-soft: #3A3314; --c-yellow-ink: #2A2100;
+  --c-purple: #B98AF0; --c-purple-soft: #2D2142; --c-purple-ink: #170A26;
+  --c-orange: #FF9A4D; --c-orange-soft: #3D2717; --c-orange-ink: #231000;
+  --c-pink: #FF73B0;   --c-pink-soft: #3D1D2E;   --c-pink-ink: #24081A;
+  --c-teal: #2DD4BF;   --c-teal-soft: #123532;   --c-teal-ink: #021A17;
+  color-scheme: dark; }
+
+* { box-sizing: border-box; }
+html { height: 100%; }
+body {
+  height: 100%; overflow: hidden; margin: 0;
+  background: var(--bg); color: var(--fg); font: 15px/1.4 var(--body);
+  -webkit-tap-highlight-color: transparent; -webkit-user-select: none; user-select: none;
+}
+button { font: inherit; color: inherit; cursor: pointer; touch-action: manipulation; }
+button:focus-visible, input:focus-visible { outline: 3px solid var(--pc); outline-offset: 2px; }
+
+.app {
+  height: 100%; display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 18px;
+  max-width: 1380px; margin: 0 auto;
+  padding-block: 14px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+}
+.app.norules { grid-template-columns: minmax(0, 1fr); }
+.app.norules .rules { display: none; }
+.app.norules main { width: min(100%, 1120px); justify-self: center; }
+main { min-height: 0; min-width: 0; display: grid; grid-template-rows: auto auto minmax(0, 1fr) auto; gap: 12px; }
+
+/* ---------- header ---------- */
+.top { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+.brand { display: flex; align-items: center; gap: 10px; }
+.brand svg { width: 38px; height: 38px; flex: none; }
+.brand h1 { margin: 0; font: 700 1.55rem/1 var(--display); letter-spacing: -.01em; white-space: nowrap; }
+.info { flex: 1; min-width: 0; color: var(--muted); font-weight: 600; font-size: .9rem; }
+.tools { display: flex; gap: 8px; flex-wrap: wrap; }
+.btn { border: 1px solid var(--line); background: var(--surface); border-radius: 12px; padding: 8px 14px; font-weight: 600; min-height: 44px; }
+.btn:disabled { opacity: .4; cursor: default; }
+.btn.primary { background: var(--pc); color: var(--pi); border-color: var(--pc); }
+.btn[aria-pressed="true"] { background: var(--fg); color: var(--bg); border-color: var(--fg); }
+#undo { display: grid; line-height: 1.1; text-align: left; max-width: 190px; }
+#undo small { font-size: .7rem; font-weight: 500; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+/* ---------- scores ---------- */
+.scores { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.pl { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 12px; border: 2px solid transparent; text-align: left; background: var(--ps); border-radius: 18px; padding: 10px 16px; min-height: 76px; transition: border-color .3s, box-shadow .3s; }
+.pdot { width: 24px; height: 24px; border-radius: 50%; background: var(--pc); box-shadow: inset 0 -3px 0 rgba(0,0,0,.22), 0 0 0 2px var(--surface); }
+.who { min-width: 0; display: grid; gap: 4px; }
+.who strong { font: 700 1.3rem/1.1 var(--display); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tags { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.tag { font-size: .7rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; padding: 2px 8px; border-radius: 99px; background: var(--pc); color: var(--pi); }
+.tag.soft { background: transparent; color: var(--muted); padding-inline: 0; }
+.pips { display: flex; gap: 4px; }
+.pips i { width: 10px; height: 10px; border-radius: 50%; border: 2px solid var(--pc); }
+.pips i.on { background: var(--pc); }
+.num { display: grid; grid-template-columns: auto auto; align-items: center; column-gap: 8px; justify-items: end; }
+.num b { font: 700 2.5rem/1 var(--display); font-variant-numeric: tabular-nums; }
+.num small { grid-column: 1 / -1; font-size: .78rem; font-weight: 600; color: var(--muted); }
+.crown { width: 26px; height: 20px; display: block; filter: drop-shadow(0 1px 0 var(--gold-edge)); }
+.crown.bounce { animation: crown 1s cubic-bezier(.3, 1.6, .5, 1); }
+@keyframes crown { 0% { transform: translateY(-30px) scale(1.8) rotate(-25deg); opacity: 0; } 60% { transform: translateY(0) scale(1.3) rotate(8deg); opacity: 1; } 100% { transform: none; } }
+.pl.home { border-color: var(--pc); animation: home .8s ease-in-out infinite alternate; }
+@keyframes home { from { box-shadow: 0 0 0 0 var(--pc); } to { box-shadow: 0 0 22px 2px var(--pc); } }
+.pl.won { border-color: var(--pc); background: var(--pc); color: var(--pi); }
+.pl.won .num small, .pl.won .tag.soft { color: inherit; }
+
+/* ---------- board ---------- */
+.boardwrap { min-height: 0; display: flex; align-items: center; justify-content: center; }
+#board { width: 100%; height: 100%; max-height: 100%; display: block; }
+.wood { fill: url(#wood); stroke: var(--wood-edge); stroke-width: 3; }
+.w1 { stop-color: var(--wood-1); } .w2 { stop-color: var(--wood-2); }
+.grain { fill: none; stroke: var(--grain); stroke-width: 1.3; }
+.groove { fill: none; stroke: var(--groove); stroke-width: 54; stroke-linecap: round; stroke-linejoin: round; }
+.track .h { fill: var(--hole); stroke: color-mix(in srgb, var(--pc) 60%, transparent); stroke-width: 1.3; }
+.h.game { fill: var(--hole); stroke: var(--gold); stroke-width: 2.5; }
+.num-l { fill: var(--wood-ink); font: 700 10px var(--body); text-anchor: middle; dominant-baseline: central; opacity: .75; }
+.sk { stroke: var(--wood-ink); stroke-width: 2; stroke-dasharray: 3 3; opacity: .8; }
+.skl { fill: var(--wood-ink); font: 700 9.5px var(--body); letter-spacing: .1em; text-anchor: middle; opacity: .85; }
+.peg { transition: transform .7s cubic-bezier(.3, 1.35, .5, 1); }
+.noanim .peg { transition: none; }
+.peg .body { fill: var(--pc); stroke: var(--wood-edge); stroke-width: 1.6; }
+.peg .shadow { fill: rgba(0, 0, 0, .32); }
+.peg .shine { fill: #FFFFFF; opacity: .5; }
+.peg.back { opacity: .62; }
+.plus { fill: var(--pc); font: 700 24px var(--display); text-anchor: middle; paint-order: stroke; stroke: var(--surface); stroke-width: 5px; stroke-linejoin: round; animation: plus 1.6s ease-out forwards; }
+@keyframes plus { 0% { opacity: 0; transform: translateY(8px); } 15% { opacity: 1; } 70% { opacity: 1; } 100% { opacity: 0; transform: translateY(-26px); } }
+
+/* ---------- action card ---------- */
+.action { background: var(--surface); border: 1px solid var(--line); border-radius: 20px; padding: 14px 16px; display: grid; gap: 12px; }
+.action h2 { margin: 0; font: 700 1.3rem/1.15 var(--display); }
+.action p { margin: 2px 0 0; color: var(--muted); }
+.steps { display: flex; gap: 6px; flex-wrap: wrap; }
+.steps span { font-size: .72rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; padding: 4px 10px; border-radius: 99px; background: var(--bg); color: var(--muted); }
+.steps span.done { color: var(--fg); }
+.steps span.done::before { content: "✓ "; }
+.steps span.on { background: var(--pc); color: var(--pi); }
+.bar { display: flex; gap: 12px; align-items: center; justify-content: space-between; flex-wrap: wrap; }
+.bar > div { min-width: 0; }
+.row { display: flex; gap: 8px; flex-wrap: wrap; }
+.row > * { flex: 1; }
+.row.end { justify-content: flex-end; }
+.row.end > * { flex: 0 1 auto; }
+.pegcols { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.pegcol { background: var(--ps); border-radius: 16px; padding: 10px; display: grid; gap: 8px; }
+.pegcol .h { display: flex; align-items: center; gap: 8px; font-weight: 600; min-width: 0; }
+.pegcol .h span:first-child { width: 14px; height: 14px; border-radius: 50%; background: var(--pc); flex: none; }
+.pegcol .h b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pts { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; }
+.vals { display: grid; grid-template-columns: repeat(13, minmax(0, 1fr)); gap: 6px; }
+.pt { border: 0; background: var(--pc); color: var(--pi); border-radius: 12px; min-height: 50px; font: 600 1.3rem/1 var(--display); font-variant-numeric: tabular-nums; padding: 0; }
+.pt:active { filter: brightness(.9); transform: scale(.96); }
+.vals .pt { background: var(--ps); color: var(--fg); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--pc) 45%, transparent); }
+.vals .pt.zero { color: var(--muted); }
+.vals .pt.big { box-shadow: inset 0 0 0 2px var(--pc); }
+.mug { display: flex; align-items: center; gap: 12px; padding: 10px 12px; border-radius: 14px; background: var(--ps); }
+.mug span { flex: 1; }
+
+/* ---------- rules panel ---------- */
+.rules { min-height: 0; overflow-y: auto; background: var(--surface); border: 1px solid var(--line); border-radius: 20px; padding: 16px 18px 20px; -webkit-user-select: text; user-select: text; }
+.rules h2 { margin: 0 0 4px; font: 700 1.25rem var(--display); }
+.rules h3 { margin: 18px 0 6px; font-size: .72rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+.rules p { margin: 6px 0; font-size: .9rem; }
+.rules table { width: 100%; border-collapse: collapse; font-size: .9rem; }
+.rules td { padding: 6px 0; border-bottom: 1px solid var(--line); vertical-align: top; }
+.rules td.p { text-align: right; padding-left: 10px; font: 700 1rem var(--display); white-space: nowrap; color: var(--pc); }
+.rules td small { display: block; color: var(--muted); font-size: .8rem; }
+.order { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; counter-reset: o; }
+.order li { counter-increment: o; display: flex; gap: 8px; align-items: baseline; padding: 6px 8px; border-radius: 10px; font-size: .9rem; color: var(--muted); }
+.order li::before { content: counter(o); font: 700 .85rem var(--display); width: 1.2em; }
+.order li b { font-weight: 600; }
+.order li span { margin-left: auto; font-size: .8rem; }
+.order li.on { background: var(--ps); color: var(--fg); box-shadow: inset 0 0 0 1px var(--pc); }
+.ex { background: var(--bg); border-radius: 12px; padding: 10px 12px; font-size: .86rem; margin-top: 8px; }
+.ex b { font-weight: 700; }
+.red { color: var(--card-red); }
+:root[data-theme="dark"] .red { color: var(--c-red); }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .red { color: var(--c-red); } }
+
+/* ---------- small screens: stack and scroll ---------- */
+@media (max-width: 999px), (max-height: 600px) {
+  html, body { height: auto; }
+  body { overflow: visible; }
+  .app { height: auto; grid-template-columns: minmax(0, 1fr); }
+  main { grid-template-rows: none; }
+  .boardwrap { display: block; }
+  #board { height: auto; }
+  .rules { overflow: visible; }
+}
+@media (max-width: 640px) {
+  .brand h1 { font-size: 1.3rem; }
+  .info { flex-basis: 100%; order: 3; }
+  .pegcols { grid-template-columns: minmax(0, 1fr); }
+  .vals { grid-template-columns: repeat(7, minmax(0, 1fr)); }
+  .pl { padding: 8px 10px; gap: 8px; grid-template-columns: minmax(0, 1fr) auto; }
+  .pl .pdot { display: none; }
+  .num b { font-size: 1.9rem; }
+}
+
+/* ---------- sheets ---------- */
+.scrim { position: fixed; inset: 0; background: var(--scrim); display: flex; align-items: center; justify-content: center; z-index: 20; padding: 16px; }
+.panel { background: var(--surface); width: min(600px, 100%); border-radius: 24px; padding: 22px; display: grid; gap: 16px; max-height: 100%; overflow-y: auto; -webkit-user-select: text; user-select: text; }
+.panel h2 { margin: 0; font: 700 1.6rem/1.15 var(--display); }
+.panel p { margin: 4px 0 0; color: var(--muted); }
+.lbl { font-size: .72rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); margin-bottom: -8px; }
+.opt { border: 1px solid var(--line); background: var(--bg); border-radius: 14px; min-height: 56px; font: 600 1.15rem var(--display); display: grid; place-content: center; gap: 2px; }
+.opt small { font: 500 .72rem var(--body); color: var(--muted); }
+.opt.sel { background: var(--pc); color: var(--pi); border-color: var(--pc); }
+.opt.sel small { color: inherit; }
+.seg { display: flex; gap: 8px; }
+.seg .opt { flex: 1; }
+.grid { display: grid; gap: 8px; grid-template-columns: repeat(auto-fill, minmax(62px, 1fr)); }
+.grid .opt { font-size: 1.4rem; }
+.slot { display: grid; gap: 8px; padding: 12px; border-radius: 16px; background: var(--ps); }
+input[type=text] { font: 500 1.1rem var(--body); color: var(--fg); background: var(--surface); border: 2px solid var(--pc); border-radius: 12px; padding: 10px 12px; min-height: 50px; width: 100%; }
+.swatches { display: flex; flex-wrap: wrap; gap: 8px; }
+.sw { width: 40px; height: 40px; border-radius: 50%; background: var(--pc); border: 3px solid var(--surface); box-shadow: 0 0 0 1px var(--line); }
+.sw[aria-pressed="true"] { box-shadow: 0 0 0 3px var(--fg); transform: scale(1.08); }
+.rank { display: grid; gap: 8px; }
+.rank div { display: flex; align-items: center; gap: 10px; padding: 12px 16px; border-radius: 14px; background: var(--ps); font-weight: 600; }
+.rank div span { flex: 1; }
+.rank div:first-child { background: var(--pc); color: var(--pi); font: 700 1.35rem var(--display); }
+.rank b { font: 700 1.3rem var(--display); }
+.panel p.aside { font-size: .85rem; text-align: center; margin: 0; }
+
+/* ---------- cut for deal ---------- */
+.cards { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.cutter { border: 3px solid transparent; background: var(--ps); border-radius: 18px; padding: 16px 8px; display: grid; justify-items: center; gap: 10px; font: 600 1.1rem var(--display); overflow-wrap: anywhere; transition: opacity .3s, transform .3s, border-color .3s; }
+.pcard { width: 84px; height: 118px; border-radius: 10px; background: var(--card); color: var(--card-ink); box-shadow: 0 2px 0 rgba(0,0,0,.12), 0 6px 16px rgba(0,0,0,.14); display: grid; place-content: center; justify-items: center; line-height: 1; }
+.pcard b { font: 700 2.2rem var(--display); }
+.pcard i { font-style: normal; font-size: 1.7rem; }
+.pcard.red { color: var(--card-red); }
+.cutter.flipping .pcard { animation: flip .26s linear infinite; }
+@keyframes flip { 0%, 100% { transform: none; } 50% { transform: rotateY(65deg) translateY(-5px); } }
+.cutter.out { opacity: .4; transform: scale(.95); }
+.cutter.win { border-color: var(--pc); transform: scale(1.05); box-shadow: 0 6px 20px color-mix(in srgb, var(--pc) 40%, transparent); }
+
+/* ---------- celebrations ---------- */
+#fx { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 30; }
+.shout { position: fixed; inset: 0; display: grid; place-content: center; text-align: center; pointer-events: none; z-index: 31; }
+.shout b { display: block; font: 700 clamp(3rem, 9vw, 7.5rem)/1 var(--display); color: var(--pc); -webkit-text-stroke: 10px var(--surface); paint-order: stroke fill; filter: drop-shadow(0 6px 0 color-mix(in srgb, var(--pc) 35%, transparent)); animation: shout 2.1s cubic-bezier(.2, 1.4, .4, 1) forwards; }
+.shout span { display: block; margin-top: 6px; font: 700 clamp(1.4rem, 3.5vw, 2.4rem) var(--display); color: var(--fg); -webkit-text-stroke: 6px var(--surface); paint-order: stroke fill; animation: shout 2.1s .08s cubic-bezier(.2, 1.4, .4, 1) both; }
+.shout.small b { font-size: clamp(2.4rem, 6vw, 5rem); }
+@keyframes shout { 0% { transform: scale(.2) rotate(-12deg); opacity: 0; } 18% { transform: scale(1.12) rotate(3deg); opacity: 1; } 28% { transform: scale(1) rotate(-2deg); } 78% { transform: scale(1) rotate(-2deg); opacity: 1; } 100% { transform: scale(1.3); opacity: 0; } }
+.fly { position: fixed; left: 0; top: 0; font-size: min(34vh, 260px); line-height: 1; pointer-events: none; z-index: 31; animation: fly 1.7s cubic-bezier(.45, .05, .4, 1) forwards; }
+@keyframes fly { 0% { transform: translate(-40vw, 70vh) rotate(-40deg) scale(.6); } 50% { transform: translate(38vw, 22vh) rotate(0deg) scale(1.2); } 62% { transform: translate(44vw, 20vh) rotate(8deg) scale(1.1); } 100% { transform: translate(120vw, -30vh) rotate(40deg) scale(.7); } }
+.shout.sad b { filter: grayscale(.55); animation: sadin 2.6s ease forwards; }
+.shout.sad b i { display: inline-block; font-style: normal; animation: droop 2.6s calc(var(--i) * 70ms) ease-in forwards; }
+.shout.sad span { animation: sadin 2.6s ease forwards; color: var(--muted); }
+@keyframes sadin { 0% { opacity: 0; transform: translateY(-24px); } 14% { opacity: 1; transform: none; } 86% { opacity: 1; } 100% { opacity: 0; } }
+@keyframes droop { 0%, 42% { transform: none; } 66% { transform: translateY(12px) rotate(9deg); } 100% { transform: translateY(70px) rotate(28deg); opacity: 0; } }
+.cloud { position: fixed; font-size: 92px; line-height: 1; pointer-events: none; z-index: 31; animation: cloud 3.2s ease forwards; }
+@keyframes cloud { 0% { transform: translate(-170%, -50%); opacity: 0; } 16% { transform: translate(-50%, -50%); opacity: 1; } 35% { transform: translate(-44%, -50%); } 55% { transform: translate(-56%, -50%); } 75% { transform: translate(-48%, -50%); opacity: 1; } 100% { transform: translate(-50%, -90%); opacity: 0; } }
+.balloon { position: fixed; left: 50%; top: 58%; pointer-events: none; z-index: 31; transform: translate(-50%, -50%); }
+.balloon span { display: block; font-size: min(26vh, 200px); line-height: 1; animation: deflate 2.4s cubic-bezier(.4, 0, .6, 1) forwards; }
+@keyframes deflate { 0% { transform: scale(.2); } 24% { transform: scale(1.25); } 32% { transform: scale(1.05) rotate(-6deg); } 44% { transform: translate(12vw, -6vh) rotate(50deg) scale(.85); } 56% { transform: translate(-14vw, -16vh) rotate(-70deg) scale(.65); } 68% { transform: translate(16vw, -26vh) rotate(130deg) scale(.5); } 80% { transform: translate(-9vw, -36vh) rotate(-80deg) scale(.35); } 100% { transform: translate(22vw, -64vh) rotate(220deg) scale(.1); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) {
+  .peg { transition: none; }
+  .pl.home, .cutter.flipping .pcard, .shout.sad b i, .crown.bounce, .plus { animation: none; }
+  .shout b, .shout span { animation: fade 1.8s forwards; }
+  @keyframes fade { 0%, 80% { opacity: 1; } 100% { opacity: 0; } }
+}
+</style>
+</head>
+<body>
+<div class="app" id="app">
+  <main>
+    <header class="top">
+      <div class="brand">
+        <svg viewBox="0 0 40 40" aria-hidden="true"><rect x="2" y="2" width="36" height="36" rx="10" fill="var(--wood-2)" stroke="var(--wood-edge)" stroke-width="2"/><g fill="var(--hole)"><circle cx="11" cy="14" r="2.2"/><circle cx="20" cy="14" r="2.2"/><circle cx="29" cy="14" r="2.2"/><circle cx="11" cy="26" r="2.2"/><circle cx="20" cy="26" r="2.2"/><circle cx="29" cy="26" r="2.2"/></g><circle cx="29" cy="14" r="5" fill="var(--c-red)" stroke="var(--wood-edge)" stroke-width="1.4"/><circle cx="11" cy="26" r="5" fill="var(--c-blue)" stroke="var(--wood-edge)" stroke-width="1.4"/></svg>
+        <h1>Fifteen Two</h1>
+      </div>
+      <div class="info" id="info"></div>
+      <div class="tools">
+        <button class="btn" id="undo">Undo</button>
+        <button class="btn" id="rulesbtn" aria-pressed="true">How to score</button>
+        <button class="btn" id="settings" aria-label="Settings">⚙︎</button>
+        <button class="btn" id="newgame">New game</button>
+      </div>
+    </header>
+    <section class="scores" id="scores"></section>
+    <div class="boardwrap"><svg id="board" viewBox="0 0 1000 290" role="img" aria-label="Cribbage board"></svg></div>
+    <section class="action" id="action"></section>
+  </main>
+  <aside class="rules" id="rules"></aside>
+</div>
+<div id="sheet" hidden></div>
+<canvas id="fx" aria-hidden="true"></canvas>
+
+<script>
+const COLORS = [['red','Red'],['blue','Blue'],['green','Green'],['yellow','Yellow'],['purple','Purple'],['orange','Orange'],['pink','Pink'],['teal','Teal']];
+const KEY = 'fifteen-two-v1';
+const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const GOAL = 121;
+const HAND_VALUES = Array.from({ length: 30 }, (_, i) => i).filter(v => ![19, 25, 26, 27].includes(v)); // no hand can score 19, 25, 26 or 27
+const PEG_VALUES = [1, 2, 3, 4, 5, 6, 7, 8, 12];
+
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pv = p => `--pc:var(--c-${p.color});--ps:var(--c-${p.color}-soft);--pi:var(--c-${p.color}-ink)`;
+const css = name => getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+const rnd = (a, b) => a + Math.random() * (b - a);
+const pickOne = a => a[Math.floor(Math.random() * a.length)];
+const CROWN = cls => `<svg class="crown ${cls}" viewBox="0 0 26 20" aria-label="Leading"><path d="M2.5 17.5 1.5 5l6.5 5.5L13 1.5l5 9 6.5-5.5-1 12.5z" fill="var(--gold)" stroke="var(--gold-edge)" stroke-width="1.3" stroke-linejoin="round"/><circle cx="13" cy="12.5" r="1.8" fill="var(--c-red)"/></svg>`;
+
+/* ---------- state ---------- */
+// Each player has two pegs (hole numbers). Scoring moves the back peg past the front one, like a real board.
+// Phases of a hand: starter (cut) → play (pegging) → pone (non-dealer's hand) → dealer (dealer's hand) → crib.
+function newMatch(bestOf, skunkExtra = true) { return { bestOf, wins: {}, played: 0, nextDealer: null, skunkExtra }; }
+const keepMatch = (m, bestOf = m.bestOf, skunkExtra = m.skunkExtra) => ({ ...m, bestOf, skunkExtra, wins: { ...m.wins } });
+const fresh = (players, record = {}, match = newMatch(1), dealer = 0, muggins = false) => ({
+  players: players.map(p => ({ name: p.name, color: p.color, pegs: [0, 0] })),
+  dealer, phase: 'starter', hand: 1, mug: null, near: [false, false],
+  winner: null, skunk: 0, shown: false, record, match, muggins,
+});
+const score = p => Math.max(...p.pegs);
+const pone = () => 1 - state.dealer;
+
+let state, history = [], bounceCrown = -1, plus = null;
+function save() { try { localStorage.setItem(KEY, JSON.stringify({ state, history: history.slice(-60) })); } catch (e) {} }
+function load() { try { const d = JSON.parse(localStorage.getItem(KEY)); if (d && d.state && d.state.players) return d; } catch (e) {} return null; }
+function snapshot(label) { history.push({ s: JSON.stringify(state), label }); if (history.length > 60) history.shift(); }
+function leader() { const [a, b] = state.players.map(score); return a === b ? -1 : a > b ? 0 : 1; }
+
+/* ---------- board drawing ---------- */
+// Three streets of 40 holes, snaking right, left, right. Holes come in fives. Player 1 uses the top row
+// of each street, player 2 the bottom row. Hole 121 is the shared game hole at the end.
+const SVGNS = 'http://www.w3.org/2000/svg';
+const LANE = [62, 150, 238], ROW = 13;
+const colX = k => 78 + k * 19 + Math.floor(k / 5) * 11;
+function holeAt(p, n, j = 0, dyOverride) {
+  const dy = dyOverride ?? (p ? ROW : -ROW);
+  if (n <= 0) return [30 + j * 20, LANE[0] + dy];
+  if (n >= GOAL) return [952, LANE[2]];
+  const lane = Math.floor((n - 1) / 40), k = (n - 1) % 40;
+  return [lane === 1 ? colX(39 - k) : colX(k), LANE[lane] + dy];
+}
+let pegEls = [];
+function buildBoard() {
+  const svg = document.getElementById('board');
+  let seed = 11; const sr = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  let s = `<defs><linearGradient id="wood" x1="0" y1="0" x2=".3" y2="1"><stop offset="0" class="w1"/><stop offset="1" class="w2"/></linearGradient></defs>`;
+  s += `<rect class="wood" x="2" y="2" width="996" height="286" rx="24"/>`;
+  for (let i = 0; i < 19; i++) {
+    const y = 12 + i * 14.5 + sr() * 6, a = () => (sr() - .5) * 18;
+    s += `<path class="grain" d="M6 ${y} C 240 ${y + a()}, 520 ${y + a()}, 760 ${y + a()} S 994 ${y + a()}, 994 ${y + a()}"/>`;
+  }
+  s += `<path class="groove" d="M30 62 H905 A44 44 0 0 1 905 150 H70 A44 44 0 0 0 70 238 H952"/>`;
+  for (const p of [0, 1]) {
+    s += `<g class="track" id="track-${p}">`;
+    for (const j of [0, 1]) { const [x, y] = holeAt(p, 0, j); s += `<circle class="h" cx="${x}" cy="${y}" r="3.6"/>`; }
+    for (let n = 1; n < GOAL; n++) { const [x, y] = holeAt(p, n); s += `<circle class="h" cx="${x}" cy="${y}" r="3.4"/>`; }
+    s += `</g>`;
+  }
+  s += `<circle class="h game" cx="952" cy="${LANE[2]}" r="9"/>`;
+  for (let n = 10; n < GOAL; n += 10) { const [x, y] = holeAt(0, n, 0, 0); s += `<text class="num-l" x="${x}" y="${y}">${n}</text>`; }
+  // skunk lines: finishing while the other player is behind 91 (or 61) is a skunk (or double skunk)
+  const line = (a, label, ly) => {
+    const x = (holeAt(0, a)[0] + holeAt(0, a + 1)[0]) / 2, y = LANE[Math.floor(a / 40)];
+    return `<line class="sk" x1="${x}" x2="${x}" y1="${y - 24}" y2="${y + 24}"/><text class="skl" x="${x}" y="${ly}">${label}</text>`;
+  };
+  s += line(90, 'SKUNK LINE', 281) + line(60, 'DOUBLE SKUNK', 197);
+  s += `<text class="skl" x="40" y="22">START</text><text class="skl" x="952" y="210">121</text>`;
+  s += `<g id="pegs">${[0, 1].map(p => [0, 1].map(j => `<g class="peg" id="peg-${p}-${j}"><circle class="shadow" cx="1.6" cy="2.6" r="7.6"/><circle class="body" r="7.6"/><circle class="shine" cx="-2.4" cy="-2.6" r="2.3"/></g>`).join('')).join('')}</g>`;
+  svg.innerHTML = s;
+  pegEls = [0, 1].map(p => [0, 1].map(j => document.getElementById(`peg-${p}-${j}`)));
+}
+function drawPegs() {
+  state.players.forEach((p, i) => {
+    document.getElementById('track-' + i).setAttribute('style', pv(p));
+    const front = score(p);
+    p.pegs.forEach((n, j) => {
+      const [x, y] = holeAt(i, n, j);
+      pegEls[i][j].setAttribute('style', `${pv(p)};transform:translate(${x}px,${y}px)`);
+      pegEls[i][j].classList.toggle('back', n < front);
+    });
+  });
+  if (plus) {
+    const [x, y] = holeAt(plus.p, plus.n);
+    const t = document.createElementNS(SVGNS, 'text');
+    t.setAttribute('class', 'plus'); t.setAttribute('x', x); t.setAttribute('y', y - 16);
+    t.setAttribute('style', pv(state.players[plus.p])); t.textContent = '+' + plus.pts;
+    document.getElementById('pegs').append(t); setTimeout(() => t.remove(), 1700);
+    plus = null;
+  }
+}
+
+/* ---------- render ---------- */
+function matchStatus() {
+  const m = state.match, P = state.players, need = Math.ceil(m.bestOf / 2);
+  const w = P.map(p => m.wins[p.name] || 0), max = Math.max(...w);
+  const decided = max >= need;
+  return { need, w, decided, winner: decided ? P[w.indexOf(max)] : null, game: m.played + (state.winner == null ? 1 : 0) };
+}
+const matchScore = ms => state.players.map((p, i) => `${p.name} ${ms.w[i]}`).join(' – ');
+
+function render() {
+  const P = state.players, over = state.winner != null, lead = leader(), ms = matchStatus(), bo = state.match.bestOf;
+  document.getElementById('info').textContent = [
+    over ? 'Game over' : `Hand ${state.hand}`,
+    bo > 1 ? `best of ${bo}, game ${ms.game}` : '',
+    state.muggins ? 'muggins on' : '',
+  ].filter(Boolean).join(' · ');
+
+  document.getElementById('scores').innerHTML = P.map((p, i) => {
+    const s = score(p), deals = i === state.dealer;
+    const pips = bo > 1 ? `<span class="pips" aria-label="${ms.w[i]} match wins">${Array.from({ length: ms.need }, (_, k) => `<i class="${k < ms.w[i] ? 'on' : ''}"></i>`).join('')}</span>` : '';
+    const sub = over ? (state.winner === i ? 'winner' : '') : `${GOAL - s} to go`;
+    return `<button class="pl ${!over && s >= 111 ? 'home' : ''} ${over && state.winner === i ? 'won' : ''}" style="${pv(p)}" data-edit="${i}" aria-label="${esc(p.name)}, ${s} points. Tap to edit.">
+      <span class="pdot"></span>
+      <span class="who"><strong>${esc(p.name)}</strong><span class="tags">${deals ? '<span class="tag">Deals · crib</span>' : '<span class="tag soft">Non-dealer</span>'}${pips}</span></span>
+      <span class="num">${lead === i ? CROWN(bounceCrown === i ? 'bounce' : '') : '<span></span>'}<b>${s}</b><small>${sub}</small></span></button>`;
+  }).join('');
+
+  const u = document.getElementById('undo'), last = history[history.length - 1];
+  u.disabled = !last;
+  u.innerHTML = last ? `Undo<small>${esc(last.label)}</small>` : 'Undo';
+
+  drawPegs();
+  const act = document.getElementById('action');
+  act.innerHTML = actionHtml();
+  act.style.cssText = pv(P[actor()]);
+  const rules = document.getElementById('rules');
+  rules.innerHTML = rulesHtml();
+  rules.style.cssText = pv(P[actor()]);
+  bounceCrown = -1;
+  save();
+}
+
+// whose colour the action card wears
+function actor() {
+  if (state.winner != null) return state.winner;
+  return state.phase === 'pone' ? pone() : state.dealer;
+}
+
+function actionHtml() {
+  const P = state.players, D = P[state.dealer], N = P[pone()];
+  if (state.winner != null) {
+    const w = P[state.winner], l = P[1 - state.winner];
+    const sk = state.skunk === 2 ? ' · double skunk!' : state.skunk ? ' · skunk!' : '';
+    return `<div class="bar"><div><h2>${esc(w.name)} wins ${score(w)}–${score(l)}${sk}</h2><p>Undo if that last score was a mistake.</p></div>
+      <div class="row end"><button class="btn primary" data-results>See results</button></div></div>`;
+  }
+  const order = ['starter', 'play', 'pone', 'dealer', 'crib'], at = order.indexOf(state.phase);
+  const names = { starter: 'Cut', play: 'Pegging', pone: `${N.name}’s hand`, dealer: `${D.name}’s hand`, crib: `${D.name}’s crib` };
+  let h = `<div class="steps">${order.map((id, k) => `<span class="${k < at ? 'done' : k === at ? 'on' : ''}">${esc(names[id])}</span>`).join('')}</div>`;
+  if (state.phase === 'starter') {
+    h += `<div class="bar"><div><h2>Cut the starter card</h2><p>${esc(N.name)} cuts the deck and ${esc(D.name)} turns the top card.</p></div></div>
+      <div class="row"><button class="btn" data-heels>It’s a jack · ${esc(D.name)} +2</button><button class="btn primary" data-nojack>Not a jack · start pegging</button></div>`;
+  } else if (state.phase === 'play') {
+    h += `<div class="bar"><div><h2>Pegging</h2><p>Tap points as they’re scored. A go or the last card is 1.</p></div></div>
+      <div class="pegcols">${P.map((p, i) => `<div class="pegcol" style="${pv(p)}"><div class="h"><span></span><b>${esc(p.name)}</b></div>
+        <div class="pts">${PEG_VALUES.map(v => `<button class="pt" data-peg="${i}:${v}" aria-label="${esc(p.name)} pegs ${v}">+${v}</button>`).join('')}</div></div>`).join('')}</div>
+      <div class="row end"><button class="btn primary" data-donepeg>Pegging done · count hands</button></div>`;
+  } else {
+    const who = state.phase === 'pone' ? N : D, crib = state.phase === 'crib';
+    const why = state.phase === 'pone' ? 'The non-dealer always counts first.' : crib ? 'The crib is the dealer’s, counted last.' : 'Then the dealer counts their hand.';
+    h += `<div class="bar"><div><h2>${esc(who.name)} counts ${crib ? 'the crib' : 'their hand'}</h2><p>${why} Tap the total.</p></div></div>
+      <div class="vals">${HAND_VALUES.map(v => `<button class="pt ${v === 0 ? 'zero' : ''} ${v >= 16 ? 'big' : ''}" data-count="${v}">${v}</button>`).join('')}</div>`;
+  }
+  if (state.mug) {
+    const by = P[state.mug.p], from = P[state.mug.from];
+    h += `<div class="mug" style="${pv(by)}"><span>Did ${esc(from.name)} miss points in their ${state.mug.kind}? ${esc(by.name)} can claim them.</span><button class="btn primary" data-mug>Muggins!</button></div>`;
+  }
+  return h;
+}
+
+/* ---------- the how-to-score panel: shows the rules for the stage you're in ---------- */
+const tr = (what, pts, note = '') => `<tr><td>${what}${note ? `<small>${note}</small>` : ''}</td><td class="p">${pts}</td></tr>`;
+function rulesHtml() {
+  const P = state.players, D = esc(P[state.dealer].name), N = esc(P[pone()].name), ph = state.winner != null ? 'over' : state.phase;
+  const order = [['starter', 'Cut the starter', D], ['play', 'Pegging', 'both'], ['pone', 'Non-dealer’s hand', N], ['dealer', 'Dealer’s hand', D], ['crib', 'The crib', D]];
+  let h = `<h2>How to score</h2><h3>Each hand, in order</h3><ol class="order">${order.map(([id, t, who]) => `<li class="${id === ph ? 'on' : ''}"><b>${t}</b><span>${who}</span></li>`).join('')}</ol>`;
+  if (ph === 'starter') {
+    h += `<h3>Before pegging</h3><p>Deal 6 cards each. Both players put 2 cards face down in the crib, which belongs to the dealer.</p>
+      <p>Then ${N} cuts the deck and ${D} turns over the top card. That’s the <b>starter</b>. Both hands and the crib use it when counting.</p>
+      <table>${tr('Starter is a jack', '2', '“His heels”, scored by the dealer')}</table>`;
+  } else if (ph === 'play') {
+    h += `<h3>Pegging</h3><p>Take turns laying a card face up and saying the running total. The total can’t go past 31.</p>
+      <table>${tr('Total makes 15', '2')}${tr('Total makes exactly 31', '2')}${tr('Pair', '2', 'same rank as the card just played')}${tr('Three of a kind', '6', '“pair royal”')}${tr('Four of a kind', '12', '“double pair royal”')}${tr('Run of 3 or more', '1 each', 'the last cards played, in any order')}${tr('Go', '1', 'your opponent can’t play without passing 31')}${tr('Last card', '1', 'or 2 if it makes 31')}</table>
+      <p>After 31 or a go, the total goes back to 0 and play carries on.</p>
+      <div class="ex">One card can score twice. If the total is 10 and the last card was a 5, playing another 5 makes 15 <i>and</i> a pair: <b>4 points</b>.</div>`;
+  } else if (ph !== 'over') {
+    const crib = ph === 'crib';
+    h += `<h3>Counting ${crib ? 'the crib' : 'a hand'}</h3><p>Use the 4 cards plus the starter. A card can be part of more than one score.</p>
+      <table>${tr('Each combination that adds to 15', '2')}${tr('Each pair', '2', 'three of a kind is 6, four is 12')}${tr('Run of 3 or more', '1 each', 'a run with a pair in it counts twice')}${crib ? tr('Flush', '5', 'the crib only counts a flush if all 5 cards match') : tr('Flush', '4', 'all 4 hand cards one suit; 5 if the starter matches too')}${tr('Nobs', '1', 'a jack of the same suit as the starter')}</table>
+      <div class="ex"><span class="red">5♥</span> 5♣ J♠ <span class="red">Q♦</span> with the <span class="red">K♥</span> starter:<br>fifteen 2, 4, 6, 8, 10, 12 (each 5 with the J, Q and K), a pair is 14, and a run of three is <b>17</b>.</div>
+      <p>A hand scoring 0 is jokingly called “nineteen”, because no hand can make 19. The best possible is 29.</p>
+      ${state.muggins ? '<p><b>Muggins is on.</b> If someone misses points in their count, the other player can claim them.</p>' : ''}`;
+  }
+  h += `<h3>Card values</h3><p>Ace is 1. 2 to 10 count as shown. Jack, queen and king are 10.</p>
+    <h3>Winning</h3><p>First to 121 wins, even in the middle of a hand. That’s why the non-dealer counts first. If the loser hasn’t passed the skunk line (91), it’s a <b>skunk</b>. Under 61 is a <b>double skunk</b>.</p>`;
+  return h;
+}
+
+/* ---------- scoring ---------- */
+function award(pi, pts, kind) {
+  if (state.winner != null) return;
+  const P = state.players, p = P[pi];
+  const what = { heels: 'his heels', peg: 'pegging', hand: 'hand', crib: 'crib', muggins: 'muggins' }[kind];
+  snapshot(`${p.name} +${pts} ${what}`);
+  const before = score(p), leadBefore = leader();
+  if (pts > 0) { const j = p.pegs[0] <= p.pegs[1] ? 0 : 1; p.pegs[j] = Math.min(GOAL, before + pts); plus = { p: pi, pts, n: p.pegs[j] }; }
+  const after = score(p);
+  if (kind === 'heels') { state.phase = 'play'; state.mug = null; }
+  else if (kind === 'peg' || kind === 'muggins') state.mug = null;
+  else {
+    state.mug = state.muggins ? { p: 1 - pi, from: pi, kind } : null;
+    if (kind === 'crib') { state.dealer = 1 - state.dealer; state.hand++; state.phase = 'starter'; }
+    else state.phase = state.phase === 'pone' ? 'dealer' : 'crib';
+  }
+  if (leader() === pi && leadBefore !== pi) bounceCrown = pi;
+  const won = after >= GOAL;
+  if (won) finishGame(pi);
+  render();
+  if (pts > 0) sfx.peg(pts);
+  if (won) return celebrateWin();
+  cheer(pi, pts, kind, before, after);
+}
+
+function finishGame(pi) {
+  const P = state.players, l = 1 - pi, ls = score(P[l]), m = state.match;
+  state.winner = pi; state.mug = null;
+  state.skunk = ls < 61 ? 2 : ls < 91 ? 1 : 0;
+  m.wins[P[pi].name] = (m.wins[P[pi].name] || 0) + (m.skunkExtra && m.bestOf > 1 ? 1 + state.skunk : 1);
+  m.played++; m.nextDealer = l; // the loser deals first next game
+  state.record[P[pi].name] = (state.record[P[pi].name] || 0) + 1;
+}
+
+function celebrateWin() {
+  state.shown = true; save();
+  const w = state.players[state.winner], ls = score(state.players[1 - state.winner]);
+  const sub = state.skunk === 2 ? 'Double skunk! 🦨🦨' : state.skunk ? 'And a skunk! 🦨' : `121–${ls}`;
+  party(3, w, `${w.name} wins!`, sub, state.skunk ? ['🦨', '🏆', '🎉'] : ['🏆', '👑', '🎉', '🃏']);
+  setTimeout(showResults, calm ? 400 : 2300);
+}
+
+/* what's worth a celebration */
+function cheer(pi, pts, kind, before, after) {
+  const p = state.players[pi];
+  let fired = true;
+  if (kind === 'heels') party(1, p, 'His heels!', '+2 to the dealer', ['🃏', '👠']);
+  else if (kind === 'muggins') { shout('Muggins!', `${p.name} steals ${pts}`, p, true); sfx.raspberry(); if (!calm) FX.flyby([], ['🕵️', '😏', '💰']); }
+  else if (kind === 'peg') {
+    if (pts >= 12) party(2, p, 'Double pair royal!', '+12', ['👑', '🃏', '✨']);
+    else if (pts >= 6) party(1, p, 'Big peg!', '+' + pts);
+    else fired = false;
+  } else {
+    const what = kind === 'crib' ? 'crib' : 'hand';
+    if (pts === 29) party(3, p, 'TWENTY-NINE!', 'The perfect hand!', ['🤯', '🃏', '👑', '💥']);
+    else if (pts >= 24) party(3, p, `${pts}!`, `What a ${what}!`, ['🤩', '🃏', '⭐']);
+    else if (pts >= 16) party(2, p, `Big ${what}!`, '+' + pts);
+    else if (pts >= 12) party(1, p, `Nice ${what}!`, '+' + pts);
+    else if (pts === 0) boo(p, 'Nineteen!', `Nothing in that ${what}`);
+    else fired = false;
+  }
+  // first time into the last ten holes
+  if (before < 111 && after >= 111 && !state.near[pi]) {
+    state.near[pi] = true; save();
+    setTimeout(() => { if (state.winner == null) { shout('Nearly home!', `${GOAL - score(p)} to go`, p, true); sfx.chime(); } }, fired ? 2200 : 0);
+  }
+}
+
+function count(v) {
+  const pi = state.phase === 'pone' ? pone() : state.dealer;
+  award(pi, v, state.phase === 'crib' ? 'crib' : 'hand');
+}
+
+/* ---------- sheets ---------- */
+const sheet = document.getElementById('sheet');
+function openSheet(html, p) {
+  sheet.innerHTML = `<div class="scrim" data-close><div class="panel" role="dialog" aria-modal="true" style="${p ? pv(p) : ''}">${html}</div></div>`;
+  sheet.hidden = false;
+}
+function closeSheet() { sheet.hidden = true; sheet.innerHTML = ''; }
+sheet.addEventListener('click', e => { if (e.target.hasAttribute('data-close')) closeSheet(); });
+
+function muggins() {
+  const by = state.players[state.mug.p];
+  openSheet(`<div><h2>Muggins for ${esc(by.name)}</h2><p>How many points did ${esc(state.players[state.mug.from].name)} miss?</p></div>
+    <div class="grid">${Array.from({ length: 16 }, (_, i) => `<button class="opt" data-v="${i + 1}">${i + 1}</button>`).join('')}</div>
+    <button class="btn" data-close>Cancel</button>`, by);
+  sheet.querySelectorAll('[data-v]').forEach(b => b.onclick = () => { closeSheet(); award(state.mug.p, +b.dataset.v, 'muggins'); });
+}
+
+function showResults() {
+  if (state.winner == null) return;
+  const P = state.players, w = P[state.winner], l = P[1 - state.winner];
+  const ms = matchStatus(), bo = state.match.bestOf, matchOver = bo > 1 && ms.decided;
+  const rec = P.map(p => `${esc(p.name)} ${state.record[p.name] || 0}`).join(' · ');
+  const sk = state.skunk === 2 ? ' Double skunk!' : state.skunk ? ' A skunk!' : '';
+  const skNote = state.skunk && bo > 1 && state.match.skunkExtra ? ` That counts as ${1 + state.skunk} games.` : '';
+  const head = matchOver
+    ? `<h2>${esc(ms.winner.name)} wins the match!</h2><p>Best of ${bo} · ${esc(matchScore(ms))}.${sk}${skNote}</p>`
+    : `<h2>${esc(w.name)} wins!</h2><p>${sk ? sk.trim() + skNote + ' ' : ''}${bo > 1 ? `Match: ${esc(matchScore(ms))}. ${esc(l.name)} deals first next game.` : `All-time wins: ${rec}`}</p>`;
+  const label = bo === 1 ? 'Play again' : matchOver ? 'New match' : 'Next game';
+  openSheet(`<div>${head}</div>
+    <div class="rank">${[w, l].map((p, i) => `<div style="${pv(p)}">${i === 0 ? CROWN('') : ''}<span>${esc(p.name)}</span><b>${score(p)}</b></div>`).join('')}</div>
+    <div class="row"><button class="btn" data-close>See the board</button><button class="btn primary" id="again">${label}</button></div>`, matchOver ? ms.winner : w);
+  document.getElementById('again').onclick = () => {
+    const m = state.match;
+    closeSheet();
+    if (ms.decided) { state = fresh(P, state.record, newMatch(bo, m.skunkExtra), 0, state.muggins); history = []; render(); cutForDeal(); }
+    else { state = fresh(P, state.record, keepMatch(m), m.nextDealer ?? 0, state.muggins); history = []; render(); }
+  };
+  if (matchOver) party(3, ms.winner, 'MATCH WON!', `${ms.winner.name} · ${matchScore(ms)}`, ['🏆', '👑', '🥇', '🎉']);
+}
+
+const swatches = (slot, chosen) => `<div class="swatches">${COLORS.map(([id, name]) => `<button class="sw" style="--pc:var(--c-${id})" data-slot="${slot}" data-color="${id}" aria-label="${name}" aria-pressed="${id === chosen}"></button>`).join('')}</div>`;
+function swapColor(list, slot, color) {
+  const other = list.findIndex((s, j) => j !== slot && s.color === color);
+  if (other >= 0) list[other].color = list[slot].color;
+  list[slot].color = color;
+}
+const segOpt = (attr, v, cur, title, sub) => `<button class="opt ${v === cur ? 'sel' : ''}" data-${attr}="${v}">${title}${sub ? `<small>${sub}</small>` : ''}</button>`;
+
+function newGame() {
+  const slots = state.players.map(p => ({ name: p.name, color: p.color }));
+  let bestOf = state.match.bestOf, mug = state.muggins, skunkExtra = state.match.skunkExtra;
+  const ms = matchStatus(), canContinue = state.match.played > 0 && !ms.decided;
+  const grab = () => slots.forEach((s, i) => { const el = document.getElementById('ng-' + i); if (el) s.name = el.value; });
+  const draw = () => {
+    const note = canContinue
+      ? `Match score ${esc(matchScore(ms))}. Continue keeps it going; New match starts again from 0–0.${state.winner == null ? ' The unfinished game won’t count.' : ''}`
+      : state.winner != null || !history.length ? 'Pick names, colours and how you’re playing.' : 'This clears the board.';
+    openSheet(`<div><h2>New game</h2><p>${note}</p></div>
+      <div class="lbl">Match</div>
+      <div class="seg">${[1, 3, 5, 7].map(b => segOpt('b', b, bestOf, b === 1 ? 'Single' : 'Best of ' + b, b === 1 ? 'one game' : `first to ${Math.ceil(b / 2)}`)).join('')}</div>
+      ${slots.map((s, i) => `<div class="slot" style="${pv(s)}"><input type="text" id="ng-${i}" value="${esc(s.name)}" autocomplete="off" aria-label="Player ${i + 1} name">${swatches(i, s.color)}</div>`).join('')}
+      <div class="lbl">Muggins</div>
+      <div class="seg">${segOpt('m', 0, +mug, 'Off', 'miss points, no penalty')}${segOpt('m', 1, +mug, 'On', 'opponent can claim missed points')}</div>
+      ${bestOf > 1 ? `<div class="lbl">Skunks in a match</div><div class="seg">${segOpt('s', 1, +skunkExtra, 'Count extra', 'skunk 2 games, double 3')}${segOpt('s', 0, +skunkExtra, 'Just a win', 'every game counts 1')}</div>` : ''}
+      <div class="row"><button class="btn" data-close>Cancel</button>${canContinue
+        ? `<button class="btn" id="ngnew">New match</button><button class="btn primary" id="ngcont">Continue match</button>`
+        : `<button class="btn primary" id="ngnew">${bestOf === 1 ? 'Start game' : 'Start match'}</button>`}</div>`, slots[0]);
+    sheet.querySelectorAll('[data-b]').forEach(b => b.onclick = () => { grab(); bestOf = +b.dataset.b; draw(); });
+    sheet.querySelectorAll('[data-m]').forEach(b => b.onclick = () => { grab(); mug = b.dataset.m === '1'; draw(); });
+    sheet.querySelectorAll('[data-s]').forEach(b => b.onclick = () => { grab(); skunkExtra = b.dataset.s === '1'; draw(); });
+    sheet.querySelectorAll('.sw').forEach(b => b.onclick = () => { grab(); swapColor(slots, +b.dataset.slot, b.dataset.color); draw(); });
+    const go = cont => {
+      grab();
+      const list = slots.map((s, i) => ({ name: s.name.trim() || 'Player ' + (i + 1), color: s.color }));
+      const m = cont ? keepMatch(state.match, bestOf, skunkExtra) : newMatch(bestOf, skunkExtra);
+      const dealer = cont ? (state.match.nextDealer ?? state.dealer) : 0;
+      state = fresh(list, state.record, m, dealer, mug); history = []; closeSheet(); render();
+      if (!cont) cutForDeal();
+    };
+    document.getElementById('ngnew').onclick = () => go(false);
+    const c = document.getElementById('ngcont'); if (c) c.onclick = () => go(true);
+  };
+  draw();
+}
+
+// Cut for deal: lowest card deals (ace low). Equal ranks cut again.
+const RANKS = ['A', '2', '3', '4', '5', '6', '7', '8', '9', '10', 'J', 'Q', 'K'], SUITS = ['♠', '♥', '♦', '♣'];
+const cardHtml = (r, s) => `<span class="pcard ${s === 1 || s === 2 ? 'red' : ''}"><b>${RANKS[r]}</b><i>${SUITS[s]}</i></span>`;
+function cutForDeal() {
+  const P = state.players, timers = [];
+  let chosen = null;
+  openSheet(`<div><h2>Cut for deal</h2><p id="cd-msg">Cutting…</p></div>
+    <div class="cards">${P.map((p, i) => `<button class="cutter" style="${pv(p)}" data-r="${i}"><span id="cd-${i}">${cardHtml(i ? 11 : 0, i ? 1 : 0)}</span><span>${esc(p.name)}</span></button>`).join('')}</div>
+    <p class="aside">Lowest card deals, and ace is low. Cutting real cards? Tap whoever deals.</p>
+    <div class="row"><button class="btn" id="cd-again">Cut again</button><button class="btn primary" id="cd-go" disabled>Let’s go</button></div>`, P[0]);
+  sheet.querySelector('.scrim').removeAttribute('data-close');
+  const panel = sheet.querySelector('.panel'), msg = document.getElementById('cd-msg'), go = document.getElementById('cd-go');
+  const card = i => sheet.querySelector(`[data-r="${i}"]`);
+  const face = (i, r, s) => { document.getElementById('cd-' + i).innerHTML = cardHtml(r, s); };
+  const stop = () => { timers.forEach(t => clearTimeout(t)); timers.length = 0; P.forEach((_, i) => card(i).classList.remove('flipping')); };
+  const choose = i => {
+    stop(); chosen = i;
+    P.forEach((_, j) => { card(j).classList.toggle('win', j === i); card(j).classList.toggle('out', j !== i); });
+    panel.style.cssText = pv(P[i]);
+    msg.textContent = `${P[i].name} deals first, so it’s ${P[i].name}’s crib.`;
+    go.disabled = false; sfx.chime();
+  };
+  const cut = () => {
+    stop(); chosen = null; go.disabled = true; msg.textContent = 'Cutting…';
+    P.forEach((_, j) => { card(j).classList.remove('win', 'out'); card(j).classList.add('flipping'); });
+    sfx.rattle();
+    timers.push(setInterval(() => P.forEach((_, i) => face(i, Math.floor(Math.random() * 13), Math.floor(Math.random() * 4))), 90));
+    timers.push(setTimeout(() => {
+      stop();
+      const r = P.map(() => Math.floor(Math.random() * 13));
+      let s = P.map(() => Math.floor(Math.random() * 4));
+      if (r[0] === r[1] && s[0] === s[1]) s[1] = (s[1] + 1) % 4; // one deck: never the same card twice
+      P.forEach((_, i) => face(i, r[i], s[i]));
+      if (r[0] === r[1]) { msg.textContent = `Both cut ${RANKS[r[0]] === 'A' ? 'an ace' : 'a ' + RANKS[r[0]]}! Cutting again…`; timers.push(setTimeout(cut, 1300)); return; }
+      choose(r[0] < r[1] ? 0 : 1);
+    }, calm ? 300 : 1200));
+  };
+  sheet.querySelectorAll('[data-r]').forEach(b => b.onclick = () => choose(+b.dataset.r));
+  document.getElementById('cd-again').onclick = cut;
+  go.onclick = () => { stop(); state.dealer = chosen; closeSheet(); render(); };
+  cut();
+}
+
+function editPlayer(i) {
+  const P = state.players, p = P[i];
+  let name = p.name, color = p.color;
+  const draw = () => {
+    openSheet(`<div><h2>Edit player</h2></div>
+      <div class="slot" style="${pv({ color })}"><input type="text" id="rn" value="${esc(name)}" autocomplete="off" aria-label="Name">${swatches(i, color)}</div>
+      <div class="row"><button class="btn" id="rndeal" ${i === state.dealer || state.winner != null ? 'disabled' : ''}>Make them the dealer</button><button class="btn primary" id="rnok">Save</button></div>
+      <button class="btn" data-close>Cancel</button>`, { color });
+    sheet.querySelectorAll('.sw').forEach(b => b.onclick = () => { name = document.getElementById('rn').value; color = b.dataset.color; draw(); });
+    document.getElementById('rnok').onclick = () => {
+      const n = document.getElementById('rn').value.trim() || p.name;
+      snapshot('name or colour change');
+      for (const bag of [state.record, state.match.wins]) if (n !== p.name && bag[p.name] != null && bag[n] == null) { bag[n] = bag[p.name]; delete bag[p.name]; }
+      p.name = n; swapColor(P, i, color);
+      closeSheet(); render();
+    };
+    document.getElementById('rndeal').onclick = () => { snapshot('dealer change'); state.dealer = i; closeSheet(); render(); };
+  };
+  draw();
+}
+
+function settings() {
+  const draw = () => {
+    openSheet(`<div><h2>Settings</h2></div>
+      <div class="lbl">Appearance</div>
+      <div class="seg">${segOpt('t', 'auto', theme, 'Auto', 'match the iPad')}${segOpt('t', 'light', theme, '☀︎ Light')}${segOpt('t', 'dark', theme, '☾ Dark')}</div>
+      <div class="lbl">Sound effects</div>
+      <div class="seg">${segOpt('snd', 'on', soundOn ? 'on' : 'off', '🔊 On')}${segOpt('snd', 'off', soundOn ? 'on' : 'off', '🔇 Off')}</div>
+      <button class="btn" data-close>Done</button>`, state.players[actor()]);
+    sheet.querySelectorAll('[data-t]').forEach(b => b.onclick = () => { setTheme(b.dataset.t); draw(); });
+    sheet.querySelectorAll('[data-snd]').forEach(b => b.onclick = () => { setSound(b.dataset.snd === 'on'); draw(); });
+  };
+  draw();
+}
+
+/* ---------- taps ---------- */
+document.getElementById('action').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  if (b.dataset.peg) { const [pi, v] = b.dataset.peg.split(':').map(Number); return award(pi, v, 'peg'); }
+  if (b.dataset.count != null) return count(+b.dataset.count);
+  if (b.hasAttribute('data-heels')) return award(state.dealer, 2, 'heels');
+  if (b.hasAttribute('data-nojack')) { snapshot('start pegging'); state.phase = 'play'; state.mug = null; return render(); }
+  if (b.hasAttribute('data-donepeg')) { snapshot('pegging done'); state.phase = 'pone'; return render(); }
+  if (b.hasAttribute('data-mug')) return muggins();
+  if (b.hasAttribute('data-results')) return showResults();
+});
+document.getElementById('scores').addEventListener('click', e => { const b = e.target.closest('[data-edit]'); if (b) editPlayer(+b.dataset.edit); });
+document.getElementById('undo').onclick = () => { const h = history.pop(); if (!h) return; state = JSON.parse(h.s); render(); };
+document.getElementById('newgame').onclick = newGame;
+document.getElementById('settings').onclick = settings;
+
+const RULES_KEY = 'fifteen-two-rules';
+let rulesOn = true; try { rulesOn = localStorage.getItem(RULES_KEY) !== 'off'; } catch (e) {}
+function paintRules() { document.getElementById('app').classList.toggle('norules', !rulesOn); document.getElementById('rulesbtn').setAttribute('aria-pressed', rulesOn); }
+document.getElementById('rulesbtn').onclick = () => { rulesOn = !rulesOn; try { localStorage.setItem(RULES_KEY, rulesOn ? 'on' : 'off'); } catch (e) {} paintRules(); };
+paintRules();
+
+/* ---------- celebrations ---------- */
+const cv = document.getElementById('fx'), cx = cv.getContext('2d');
+let parts = [], running = false, W = 0, H = 0, lastFx = '';
+function sizeFx() { const d = devicePixelRatio || 1; W = innerWidth; H = innerHeight; cv.width = W * d; cv.height = H * d; cx.setTransform(d, 0, 0, d, 0, 0); }
+addEventListener('resize', sizeFx); sizeFx();
+function runFx() {
+  if (running) return; running = true;
+  let last = performance.now();
+  const step = t => {
+    const k = Math.min(3, (t - last) / 16.7); last = t;
+    cx.clearRect(0, 0, W, H);
+    parts = parts.filter(q => {
+      q.vx *= Math.pow(q.drag, k); q.vy = q.vy * Math.pow(q.drag, k) + q.g * k;
+      q.x += q.vx * k; q.y += q.vy * k; q.rot += q.vr * k; q.life -= 16.7 * k;
+      if (q.life <= 0 || q.y > H + 100) return false;
+      cx.save();
+      cx.globalAlpha = q.fade ? Math.min(1, q.life / q.max * 1.6) : Math.min(1, q.life / 600);
+      cx.translate(q.x, q.y); cx.rotate(q.rot);
+      if (q.t === 'rect') { cx.scale(1, Math.cos(q.rot * 3)); cx.fillStyle = q.c; cx.fillRect(-q.s / 2, -q.s / 4, q.s, q.s / 2); }
+      else if (q.t === 'drop') { cx.strokeStyle = q.c; cx.lineWidth = 2.5; cx.lineCap = 'round'; cx.beginPath(); cx.moveTo(0, 0); cx.lineTo(0, -q.s); cx.stroke(); }
+      else if (q.t === 'dot') { cx.fillStyle = q.c; cx.beginPath(); cx.arc(0, 0, q.s, 0, 7); cx.fill(); }
+      else { cx.font = `${q.s}px "Apple Color Emoji","Segoe UI Emoji",sans-serif`; cx.textAlign = 'center'; cx.textBaseline = 'middle'; cx.fillText(q.e, 0, 0); }
+      cx.restore();
+      return true;
+    });
+    if (parts.length) requestAnimationFrame(step); else { running = false; cx.clearRect(0, 0, W, H); }
+  };
+  requestAnimationFrame(step);
+}
+const addPart = q => parts.push(Object.assign({ rot: 0, vr: 0, drag: .99, g: .3, max: q.life }, q));
+const FX = {
+  confetti(colors) {
+    const sp = Math.sqrt(H * .62);
+    for (const side of [0, 1]) for (let i = 0; i < 90; i++) {
+      const a = side ? -2.1 + rnd(-.3, .3) : -1.05 + rnd(-.3, .3), v = rnd(.55, 1.08) * sp;
+      addPart({ t: 'rect', x: side ? W + 10 : -10, y: H * .85, vx: Math.cos(a) * v, vy: Math.sin(a) * v, g: .32, drag: .982, vr: rnd(-.25, .25), s: rnd(9, 15), c: pickOne(colors), life: 4800 });
+    }
+    runFx();
+  },
+  rain(colors, emoji) {
+    for (let i = 0; i < 38; i++) addPart({ t: 'emoji', e: pickOne(emoji), x: rnd(0, W), y: -rnd(40, H * .7), vx: rnd(-.6, .6), vy: rnd(2, 4.5), g: .05, drag: .994, vr: rnd(-.04, .04), s: rnd(38, 76), life: 6500 });
+    runFx();
+  },
+  fireworks(colors) {
+    for (let b = 0; b < 6; b++) setTimeout(() => {
+      const x = rnd(.18, .82) * W, y = rnd(.14, .45) * H, c = pickOne(colors), n = 72;
+      for (let i = 0; i < n; i++) { const a = i / n * Math.PI * 2, v = rnd(2.5, 7.5); addPart({ t: 'dot', x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, g: .06, drag: .955, s: rnd(2.2, 3.8), c: i % 5 ? c : css('--gold'), life: rnd(1100, 1700), fade: true }); }
+      runFx();
+    }, b * 260);
+  },
+  flyby(colors, emoji) {
+    const el = document.createElement('div');
+    el.className = 'fly'; el.textContent = pickOne(emoji || ['👍', '🙌', '🔥', '😎', '🤘', '💪']);
+    document.body.append(el); el.addEventListener('animationend', () => el.remove());
+  },
+};
+function shout(title, sub, p, small) {
+  const el = document.createElement('div');
+  el.className = 'shout' + (small ? ' small' : ''); el.style.cssText = pv(p);
+  el.innerHTML = `<b>${esc(title)}</b>${sub ? `<span>${esc(sub)}</span>` : ''}`;
+  document.body.append(el); setTimeout(() => el.remove(), 2300);
+}
+function party(tier, p, title, sub, emoji) {
+  shout(title, sub, p, tier === 1);
+  if (tier === 1) sfx.chime();
+  else if (tier === 2) { sfx.chime(); sfx.cheer(2); }
+  else { sfx.fanfare(); sfx.cheer(3.2, true); }
+  if (calm) return;
+  const colors = [css(`--c-${p.color}`), css('--gold'), ...COLORS.map(c => css(`--c-${c[0]}`)).filter((_, i) => i % 3 === 0)];
+  if (tier === 1) return FX.flyby(colors, emoji);
+  if (tier === 3) { FX.confetti(colors); FX.fireworks(colors); FX.rain(colors, emoji || ['🎉', '🃏', '⭐']); return; }
+  lastFx = pickOne(['confetti', 'rain', 'fireworks', 'flyby'].filter(n => n !== lastFx));
+  FX[lastFx](colors, emoji || ['🃏', '⭐', '🎉', '✨']);
+}
+
+/* ---------- commiserations ---------- */
+let lastBoo = '';
+const SAD = {
+  cloud(pi) {
+    const head = document.querySelector(`[data-edit="${pi}"]`);
+    const r = head ? head.getBoundingClientRect() : { left: W / 2 - 50, width: 100, top: 80 };
+    const x = r.left + r.width / 2, y = r.top + 20;
+    const el = document.createElement('div');
+    el.className = 'cloud'; el.textContent = '🌧️'; el.style.left = x + 'px'; el.style.top = y + 'px';
+    document.body.append(el); el.addEventListener('animationend', () => el.remove());
+    const col = css('--c-blue'), t0 = performance.now();
+    setTimeout(() => {
+      const iv = setInterval(() => {
+        if (performance.now() - t0 > 2700) return clearInterval(iv);
+        for (let i = 0; i < 3; i++) addPart({ t: 'drop', x: x + rnd(-36, 36), y: y + 34, vx: 0, vy: rnd(5, 8), g: .25, drag: 1, s: rnd(10, 18), c: col, life: 1800 });
+        runFx();
+      }, 45);
+    }, 450);
+  },
+  balloon() {
+    const el = document.createElement('div');
+    el.className = 'balloon'; el.innerHTML = '<span>🎈</span>';
+    document.body.append(el); el.firstChild.addEventListener('animationend', () => el.remove());
+  },
+  drizzle() {
+    for (let i = 0; i < 16; i++) addPart({ t: 'emoji', e: pickOne(['😩', '🫠', '🥲', '😑', '😭']), x: rnd(.08, .92) * W, y: -rnd(40, 320), vx: 0, vy: rnd(1, 2), g: .02, drag: .995, vr: rnd(-.02, .02), s: rnd(40, 66), life: 6000 });
+    runFx();
+  },
+};
+function boo(p, title, sub) {
+  const el = document.createElement('div');
+  el.className = 'shout small sad'; el.style.cssText = pv(p);
+  el.innerHTML = `<b>${[...title].map((ch, i) => `<i style="--i:${i}">${ch === ' ' ? '&nbsp;' : esc(ch)}</i>`).join('')}</b>${sub ? `<span>${esc(sub)}</span>` : ''}`;
+  document.body.append(el); setTimeout(() => el.remove(), 2700);
+  (Math.random() < .6 ? sfx.raspberry : sfx.trombone)();
+  if (calm) return;
+  lastBoo = pickOne(Object.keys(SAD).filter(n => n !== lastBoo));
+  SAD[lastBoo](state.players.indexOf(p));
+}
+
+/* ---------- sound (synthesised in the browser, no audio files) ---------- */
+const SOUND_KEY = 'fifteen-two-sound';
+let soundOn = true; try { soundOn = localStorage.getItem(SOUND_KEY) !== 'off'; } catch (e) {}
+let ac = null, master = null, noiseBuf = null;
+function audio() {
+  if (!soundOn) return null;
+  try {
+    if (!ac) {
+      const A = window.AudioContext || window.webkitAudioContext; if (!A) return null;
+      try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch (e) {}
+      ac = new A(); master = ac.createGain(); master.gain.value = .7; master.connect(ac.destination);
+      noiseBuf = ac.createBuffer(1, ac.sampleRate * 2, ac.sampleRate);
+      const d = noiseBuf.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+    }
+    if (ac.state !== 'running') ac.resume().catch(() => {});
+    return ac;
+  } catch (e) { return null; }
+}
+// iPadOS can leave the audio 'interrupted' (screen lock, a notification, Siri, another app's
+// sound) and it may never come back by itself. On the next tap, throw the old one away so the
+// sound for that tap builds a fresh one. Coming back to the app does the same.
+function resetAudio() { if (!ac) return; try { ac.close(); } catch (e) {} ac = null; }
+document.addEventListener('pointerdown', () => {
+  if (!ac) return;
+  if (ac.state === 'suspended') ac.resume().catch(resetAudio); else if (ac.state !== 'running') resetAudio();
+}, true);
+function env(g, t, peak, a, hold, rel) { g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(peak, t + a); g.gain.setValueAtTime(peak, t + a + hold); g.gain.exponentialRampToValueAtTime(.0001, t + a + hold + rel); }
+function tone(type, freq, t, dur, peak, dest) { const o = ac.createOscillator(), g = ac.createGain(); o.type = type; o.frequency.setValueAtTime(freq, t); env(g, t, peak, .01, dur * .3, dur * .7); o.connect(g); g.connect(dest || master); o.start(t); o.stop(t + dur + .05); }
+function noise(t, dur) { const s = ac.createBufferSource(); s.buffer = noiseBuf; s.loop = true; s.start(t); s.stop(t + dur + .1); return s; }
+const filt = (type, f, q = 1) => { const b = ac.createBiquadFilter(); b.type = type; b.frequency.value = f; b.Q.value = q; return b; };
+const sfx = {
+  // a wooden peg knocking into its hole: one knock per point, up to four
+  peg(n = 1) {
+    if (!audio()) return; const t = ac.currentTime, bp = filt('bandpass', 900, 2); bp.connect(master);
+    for (let i = 0; i < Math.min(n, 4); i++) {
+      const s = t + i * .075, o = ac.createOscillator(), g = ac.createGain();
+      o.type = 'triangle'; o.frequency.setValueAtTime(640, s); o.frequency.exponentialRampToValueAtTime(190, s + .07);
+      env(g, s, .5, .002, 0, .08); o.connect(g); g.connect(master); o.start(s); o.stop(s + .12);
+      const ng = ac.createGain(); env(ng, s, .25, .001, 0, .03); noise(s, .04).connect(ng); ng.connect(bp);
+    }
+  },
+  chime() { if (!audio()) return; const t = ac.currentTime; [1046.5, 1318.5, 1568, 2093].forEach((f, i) => tone('triangle', f, t + i * .07, .35, .18)); },
+  fanfare() {
+    if (!audio()) return; const t = ac.currentTime, lp = filt('lowpass', 2200); lp.connect(master);
+    [[392, 0, .14], [523.3, .15, .14], [659.3, .3, .14], [784, .45, .75]].forEach(([f, s, d]) => [1, 1.006].forEach(k => tone('sawtooth', f * k, t + s, d, .09, lp)));
+  },
+  cheer(dur = 2, big = false) {
+    if (!audio()) return; const t = ac.currentTime;
+    const bp = filt('bandpass', 1100, .6), g = ac.createGain();
+    env(g, t, big ? .5 : .32, .3, dur - .9, .6); noise(t, dur).connect(bp); bp.connect(g); g.connect(master);
+    const lfo = ac.createOscillator(), lg = ac.createGain(); lfo.frequency.value = 4; lg.gain.value = 350; lfo.connect(lg); lg.connect(bp.frequency); lfo.start(t); lfo.stop(t + dur);
+    const lp = filt('lowpass', 1800); lp.connect(master);
+    for (let i = 0; i < (big ? 9 : 5); i++) {
+      const s = t + rnd(0, dur * .5), d = rnd(.5, .9), f = rnd(330, 620), o = ac.createOscillator(), og = ac.createGain();
+      o.type = 'triangle'; o.frequency.setValueAtTime(f, s); o.frequency.exponentialRampToValueAtTime(f * 1.7, s + d * .45); o.frequency.exponentialRampToValueAtTime(f * 1.4, s + d);
+      env(og, s, .05, .08, d * .4, d * .5); o.connect(og); og.connect(lp); o.start(s); o.stop(s + d + .1);
+    }
+    const cb = filt('bandpass', 1800, .9); cb.connect(master);
+    for (let i = 0; i < (big ? 60 : 30); i++) { const s = t + rnd(.05, dur - .3), cg = ac.createGain(); env(cg, s, rnd(.15, .35), .002, 0, .06); noise(s, .08).connect(cg); cg.connect(cb); }
+  },
+  // cards riffling while they're cut
+  rattle() {
+    if (!audio()) return; const t = ac.currentTime, bp = filt('bandpass', 3200, 1.2); bp.connect(master);
+    for (let i = 0; i < 16; i++) { const s = t + i * .07 + rnd(0, .03), g = ac.createGain(); env(g, s, rnd(.15, .35), .001, 0, .025); noise(s, .04).connect(g); g.connect(bp); }
+  },
+  raspberry() {
+    if (!audio()) return; const t = ac.currentTime, d = .95;
+    const o = ac.createOscillator(); o.type = 'sawtooth';
+    o.frequency.setValueAtTime(95, t); o.frequency.linearRampToValueAtTime(112, t + .3); o.frequency.exponentialRampToValueAtTime(62, t + d);
+    const lp = filt('lowpass', 900, 4), amp = ac.createGain(); amp.gain.value = .5;
+    const fl = ac.createOscillator(), fg = ac.createGain(); fl.type = 'square'; fl.frequency.setValueAtTime(27, t); fl.frequency.linearRampToValueAtTime(17, t + d); fg.gain.value = .5; fl.connect(fg); fg.connect(amp.gain);
+    const nb = filt('bandpass', 600, 1.2), ng = ac.createGain(); ng.gain.value = .35; noise(t, d).connect(nb); nb.connect(ng); ng.connect(amp);
+    const out = ac.createGain(); env(out, t, .6, .04, d - .3, .25);
+    o.connect(lp); lp.connect(amp); amp.connect(out); out.connect(master);
+    o.start(t); fl.start(t); o.stop(t + d + .05); fl.stop(t + d + .05);
+  },
+  trombone() {
+    if (!audio()) return; const t = ac.currentTime;
+    [[293.7, 0, .42], [277.2, .45, .42], [261.6, .9, .42], [246.9, 1.35, 1.3]].forEach(([f, s, d], i) => {
+      const st = t + s, o = ac.createOscillator(); o.type = 'sawtooth'; o.frequency.setValueAtTime(f, st);
+      if (i === 3) {
+        const v = ac.createOscillator(), vg = ac.createGain(); v.frequency.value = 5.5; vg.gain.setValueAtTime(0, st); vg.gain.linearRampToValueAtTime(7, st + .4);
+        v.connect(vg); vg.connect(o.frequency); v.start(st); v.stop(st + d + .1); o.frequency.linearRampToValueAtTime(f * .96, st + d);
+      }
+      const lp = filt('lowpass', 350, 6); lp.frequency.setValueAtTime(350, st); lp.frequency.exponentialRampToValueAtTime(1500, st + .15); lp.frequency.exponentialRampToValueAtTime(600, st + d);
+      const g = ac.createGain(); env(g, st, .22, .03, d * .6, d * .35);
+      o.connect(lp); lp.connect(g); g.connect(master); o.start(st); o.stop(st + d + .1);
+    });
+  },
+};
+function setSound(on) { soundOn = on; try { localStorage.setItem(SOUND_KEY, on ? 'on' : 'off'); } catch (e) {} if (on) sfx.chime(); }
+document.addEventListener('pointerdown', () => audio(), { once: true });
+
+/* ---------- light / dark ---------- */
+const THEME_KEY = 'fifteen-two-theme';
+let theme = 'auto'; try { theme = localStorage.getItem(THEME_KEY) || 'auto'; } catch (e) {}
+function setTheme(t) {
+  theme = t;
+  try { localStorage.setItem(THEME_KEY, t); } catch (e) {}
+  if (t === 'auto') document.documentElement.removeAttribute('data-theme');
+  else document.documentElement.setAttribute('data-theme', t);
+}
+
+/* keep the iPad screen awake during a game */
+let lock = null;
+async function wake() { try { if (!lock && navigator.wakeLock) { lock = await navigator.wakeLock.request('screen'); lock.addEventListener('release', () => lock = null); } } catch (e) {} }
+document.addEventListener('pointerdown', wake, { once: true });
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') { resetAudio(); wake(); } });
+
+function start(data) {
+  buildBoard();
+  const saved = data && data.state ? data : load();
+  if (saved) { state = saved.state; history = saved.history || []; }
+  else state = fresh([{ name: 'Player 1', color: 'red' }, { name: 'Player 2', color: 'blue' }]);
+  document.body.classList.add('noanim');
+  render();
+  requestAnimationFrame(() => requestAnimationFrame(() => document.body.classList.remove('noanim')));
+  if (!saved) newGame();
+}
+window.claude?.hot?.snapshot?.(() => ({ state, history }));
+window.claude?.hot?.ready ? window.claude.hot.ready(start) : start(window.claude?.hot?.data ?? {});
+</script>
+</body>
+</html>
